@@ -1,0 +1,128 @@
+@model IEnumerable<WebsiteBanHang.Models.Product>
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="page-title" style="font-size:1.375rem">Quản lý sản phẩm</h1>
+        <p class="page-subtitle">Danh sách tất cả sản phẩm trong cửa hàng.</p>
+    </div>
+    <a asp-action="Create" class="btn-primary-green">
+        <span class="material-icons-round">add</span>
+        Thêm sản phẩm
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <div class="page-title" style="font-size:0.95rem">Tất cả sản phẩm</div>
+            <div class="page-subtitle">Hiển thị @Model.Count() sản phẩm</div>
+        </div>
+        <div style="position:relative">
+            <span class="material-icons-round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px">search</span>
+            <input type="text" placeholder="Tìm kiếm..." id="searchInput"
+                   style="border:1.5px solid #e2e8f0;border-radius:8px;padding:7px 12px 7px 34px;font-size:0.8rem;font-family:Inter,sans-serif;color:#1e293b;outline:none;width:200px"
+                   oninput="filterTable(this.value)" />
+        </div>
+    </div>
+
+    <table class="admin-table" id="productTable">
+        <thead>
+            <tr>
+                <th style="width:55px">#</th>
+                <th>Tên sản phẩm</th>
+                <th style="width:130px">Danh mục</th>
+                <th style="width:120px">Giá</th>
+                <th style="width:180px;text-align:center">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <span class="material-icons-round">inventory_2</span>
+                            </div>
+                            <h6>Chưa có sản phẩm nào</h6>
+                            <p>Bắt đầu bằng cách thêm sản phẩm đầu tiên.</p>
+                            <a asp-action="Create" class="btn-primary-green" style="display:inline-flex">
+                                <span class="material-icons-round">add</span>
+                                Thêm sản phẩm
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                int stt = 1;
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td style="color:#94a3b8;font-weight:500">@(stt++)</td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div style="width:40px;height:40px;border-radius:8px;background:#f1f5f9;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.Name" style="width:100%;height:100%;object-fit:cover" />
+                                    }
+                                    else
+                                    {
+                                        <span class="material-icons-round" style="font-size:18px;color:#64748b">inventory_2</span>
+                                    }
+                                </div>
+                                <div>
+                                    <div style="font-weight:500;color:#1e293b">@item.Name</div>
+                                    @if (!string.IsNullOrEmpty(item.Description))
+                                    {
+                                        <div style="font-size:0.75rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px">@item.Description</div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (item.Category != null)
+                            {
+                                <span class="badge-count">@item.Category.Name</span>
+                            }
+                        </td>
+                        <td style="font-weight:600;color:#13ec5b">
+                            @item.Price.ToString("N0") ₫
+                        </td>
+                        <td style="text-align:center">
+                            <div style="display:flex;gap:6px;justify-content:center">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="action-btn btn-info-sm">
+                                    <span class="material-icons-round">visibility</span> Chi tiết
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit-sm">
+                                    <span class="material-icons-round">edit</span> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn btn-del-sm">
+                                    <span class="material-icons-round">delete</span> Xóa
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+function filterTable(query) {
+    const rows = document.querySelectorAll('#productTable tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+    });
+}
+</script>
+}

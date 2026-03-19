@@ -1,0 +1,102 @@
+@model WebsiteBanHang.Models.Product
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h1 class="page-title" style="font-size:1.375rem">Thêm sản phẩm mới</h1>
+    <p class="page-subtitle">Điền thông tin để tạo sản phẩm mới.</p>
+</div>
+
+<div style="max-width:620px">
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="page-title" style="font-size:0.95rem">Thông tin sản phẩm</div>
+                <div class="page-subtitle">Tất cả trường có dấu * là bắt buộc</div>
+            </div>
+            <span class="material-icons-round" style="color:#13ec5b;font-size:22px">inventory_2</span>
+        </div>
+        <div style="padding:24px">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div>
+                        <label asp-for="Name" class="form-label-admin">Tên sản phẩm <span style="color:#ef4444">*</span></label>
+                        <input asp-for="Name" class="form-control-admin" placeholder="Tên sản phẩm..." />
+                        <span asp-validation-for="Name" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Price" class="form-label-admin">Giá (₫) <span style="color:#ef4444">*</span></label>
+                        <input asp-for="Price" class="form-control-admin" type="number" step="1000" min="0" max="1000000000" asp-format="{0:0}" placeholder="0" />
+                        <span asp-validation-for="Price" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px">
+                    <label asp-for="CategoryId" class="form-label-admin">Danh mục <span style="color:#ef4444">*</span></label>
+                    <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control-admin">
+                        <option value="">-- Chọn danh mục --</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                </div>
+
+                <div style="margin-bottom:16px">
+                    <label asp-for="Description" class="form-label-admin">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control-admin" rows="3" placeholder="Mô tả sản phẩm..."></textarea>
+                </div>
+
+                <!-- Image Upload -->
+                <div style="margin-bottom:20px">
+                    <label class="form-label-admin">Ảnh sản phẩm</label>
+                    <div id="dropZone" onclick="document.getElementById('imageFile').click()"
+                         style="border:2px dashed #e2e8f0;border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all 0.15s;background:#f8fafc"
+                         onmouseover="this.style.borderColor='#13ec5b';this.style.background='rgba(19,236,91,0.04)'"
+                         onmouseout="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
+                        <div id="dropZoneContent">
+                            <span class="material-icons-round" style="font-size:32px;color:#94a3b8;display:block;margin-bottom:8px">cloud_upload</span>
+                            <div style="font-size:0.875rem;font-weight:500;color:#64748b">Nhấn để chọn ảnh</div>
+                            <div style="font-size:0.75rem;color:#94a3b8;margin-top:4px">PNG, JPG, WEBP — Tối đa 5MB</div>
+                        </div>
+                        <img id="imagePreview" src="" alt="" style="display:none;max-height:160px;border-radius:8px;object-fit:cover;margin-top:10px" />
+                    </div>
+                    <input type="file" id="imageFile" name="imageFile" accept="image/*" style="display:none"
+                           onchange="previewImage(this)" />
+                </div>
+
+                <div style="display:flex;gap:10px">
+                    <button type="submit" class="btn-primary-green" style="flex:1;justify-content:center">
+                        <span class="material-icons-round">save</span>
+                        Lưu sản phẩm
+                    </button>
+                    <a asp-action="Index" class="btn-cancel" style="flex:1;justify-content:center">
+                        <span class="material-icons-round">arrow_back</span>
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        const content = document.getElementById('dropZoneContent');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                content.style.display = 'none';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    </script>
+}

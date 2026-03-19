@@ -1,0 +1,50 @@
+@model WebsiteBanHang.Models.Category
+
+@{
+    ViewData["Title"] = "Chỉnh sửa danh mục";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h1 class="page-title" style="font-size:1.375rem">Chỉnh sửa danh mục</h1>
+    <p class="page-subtitle">Cập nhật thông tin danh mục.</p>
+</div>
+
+<div style="max-width:520px">
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="page-title" style="font-size:0.95rem">Thông tin danh mục #@Model.Id</div>
+                <div class="page-subtitle">Chỉnh sửa thông tin bên dưới</div>
+            </div>
+            <span class="material-icons-round" style="color:#f59e0b;font-size:22px">edit</span>
+        </div>
+        <div style="padding:24px">
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div style="margin-bottom:20px">
+                    <label asp-for="Name" class="form-label-admin">Tên danh mục <span style="color:#ef4444">*</span></label>
+                    <input asp-for="Name" class="form-control-admin" />
+                    <span asp-validation-for="Name" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:24px">
+                    <button type="submit" class="btn-warning-admin" style="flex:1;justify-content:center">
+                        <span class="material-icons-round">save</span>
+                        Cập nhật
+                    </button>
+                    <a asp-action="Index" class="btn-cancel" style="flex:1;justify-content:center">
+                        <span class="material-icons-round">arrow_back</span>
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

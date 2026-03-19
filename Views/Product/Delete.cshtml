@@ -1,0 +1,62 @@
+@model WebsiteBanHang.Models.Product
+
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h1 class="page-title" style="font-size:1.375rem">Xóa sản phẩm</h1>
+    <p class="page-subtitle">Hành động này không thể hoàn tác.</p>
+</div>
+
+<div style="max-width:520px">
+    <div class="admin-card" style="border-color:#fecdd3">
+        <div class="admin-card-header" style="background:#fff1f2">
+            <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:40px;height:40px;border-radius:10px;background:#ffe4e6;display:flex;align-items:center;justify-content:center">
+                    <span class="material-icons-round" style="color:#ef4444">warning</span>
+                </div>
+                <div>
+                    <div class="page-title" style="font-size:0.95rem;color:#991b1b">Xác nhận xóa sản phẩm</div>
+                    <div class="page-subtitle">Bạn có chắc chắn không?</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding:24px">
+            <div class="alert-admin-warning" style="margin-bottom:16px">
+                <div style="font-weight:600;margin-bottom:8px">Sản phẩm sẽ bị xóa:</div>
+                <div style="display:flex;flex-direction:column;gap:5px">
+                    <div><strong>ID:</strong> #@Model.Id</div>
+                    <div><strong>Tên:</strong> @Model.Name</div>
+                    <div><strong>Giá:</strong> @Model.Price.ToString("N0") ₫</div>
+                    <div><strong>Danh mục:</strong> @(Model.Category?.Name ?? "—")</div>
+                </div>
+            </div>
+
+            <div class="alert-admin-danger" style="margin-bottom:20px">
+                <div style="display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:4px">
+                    <span class="material-icons-round" style="font-size:16px">error_outline</span>
+                    Lưu ý
+                </div>
+                Sau khi xóa, tất cả dữ liệu liên quan đến sản phẩm này sẽ bị mất vĩnh viễn.
+            </div>
+
+            <div style="display:flex;gap:10px">
+                <form asp-action="Delete" method="post" style="flex:1">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn-danger-admin" style="width:100%;justify-content:center">
+                        <span class="material-icons-round">delete_forever</span>
+                        Xác nhận xóa
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn-cancel" style="flex:1;justify-content:center">
+                    <span class="material-icons-round">arrow_back</span>
+                    Hủy
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

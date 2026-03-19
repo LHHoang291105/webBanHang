@@ -1,0 +1,162 @@
+@model WebsiteBanHang.Models.Product
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sản phẩm";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h1 class="page-title" style="font-size:1.375rem">Chỉnh sửa sản phẩm</h1>
+    <p class="page-subtitle">Cập nhật thông tin sản phẩm #@Model.Id.</p>
+</div>
+
+<div style="max-width:620px">
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="page-title" style="font-size:0.95rem">@Model.Name</div>
+                <div class="page-subtitle">ID: #@Model.Id</div>
+            </div>
+            <span class="material-icons-round" style="color:#f59e0b;font-size:22px">edit</span>
+        </div>
+        <div style="padding:24px">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImageUrl" id="currentImageUrl" />
+                <input type="hidden" name="removeImage" id="removeImageFlag" value="false" />
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div>
+                        <label asp-for="Name" class="form-label-admin">Tên sản phẩm <span style="color:#ef4444">*</span></label>
+                        <input asp-for="Name" class="form-control-admin" />
+                        <span asp-validation-for="Name" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Price" class="form-label-admin">Giá (₫) <span style="color:#ef4444">*</span></label>
+                        <input asp-for="Price" class="form-control-admin" type="number" step="1000" min="0" max="1000000000" asp-format="{0:0}" />
+                        <span asp-validation-for="Price" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px">
+                    <label asp-for="CategoryId" class="form-label-admin">Danh mục <span style="color:#ef4444">*</span></label>
+                    <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control-admin"></select>
+                    <span asp-validation-for="CategoryId" style="font-size:0.75rem;color:#ef4444;margin-top:4px;display:block"></span>
+                </div>
+
+                <div style="margin-bottom:16px">
+                    <label asp-for="Description" class="form-label-admin">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control-admin" rows="3"></textarea>
+                </div>
+
+                <!-- Image Upload -->
+                <div style="margin-bottom:20px">
+                    <label class="form-label-admin">Ảnh sản phẩm</label>
+                    <div id="dropZone" onclick="document.getElementById('imageFile').click()"
+                         style="border:2px dashed #e2e8f0;border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all 0.15s;background:#f8fafc"
+                         onmouseover="this.style.borderColor='#f59e0b';this.style.background='rgba(245,158,11,0.04)'"
+                         onmouseout="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <div id="dropZoneContent" style="display:none">
+                                <span class="material-icons-round" style="font-size:32px;color:#94a3b8;display:block;margin-bottom:8px">cloud_upload</span>
+                                <div style="font-size:0.875rem;font-weight:500;color:#64748b">Nhấn để thay đổi ảnh</div>
+                            </div>
+                            <img id="imagePreview" src="@Model.ImageUrl" alt="@Model.Name"
+                                 style="max-height:160px;border-radius:8px;object-fit:cover" />
+                        }
+                        else
+                        {
+                            <div id="dropZoneContent">
+                                <span class="material-icons-round" style="font-size:32px;color:#94a3b8;display:block;margin-bottom:8px">cloud_upload</span>
+                                <div style="font-size:0.875rem;font-weight:500;color:#64748b">Nhấn để chọn ảnh mới</div>
+                                <div style="font-size:0.75rem;color:#94a3b8;margin-top:4px">PNG, JPG, WEBP — Tối đa 5MB</div>
+                            </div>
+                            <img id="imagePreview" src="" alt="" style="display:none;max-height:160px;border-radius:8px;object-fit:cover;margin-top:10px" />
+                        }
+                    </div>
+                    <input type="file" id="imageFile" name="imageFile" accept="image/*" style="display:none"
+                           onchange="previewImage(this)" />
+
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <button type="button" id="deleteImageBtn" onclick="removeImage()"
+                                style="margin-top:8px;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:none;border-radius:6px;background:#fff1f2;color:#ef4444;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s"
+                                onmouseover="this.style.background='#ffe4e6'" onmouseout="this.style.background='#fff1f2'">
+                            <span class="material-icons-round" style="font-size:14px">delete</span>
+                            Xóa ảnh hiện tại
+                        </button>
+                    }
+                </div>
+
+                <div style="display:flex;gap:10px">
+                    <button type="submit" class="btn-warning-admin" style="flex:1;justify-content:center">
+                        <span class="material-icons-round">save</span>
+                        Cập nhật
+                    </button>
+                    <a asp-action="Index" class="btn-cancel" style="flex:1;justify-content:center">
+                        <span class="material-icons-round">arrow_back</span>
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        const content = document.getElementById('dropZoneContent');
+        const deleteBtn = document.getElementById('deleteImageBtn');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (content) content.style.display = 'none';
+                // Reset remove flag if user picks a new image
+                document.getElementById('removeImageFlag').value = 'false';
+                document.getElementById('currentImageUrl').value = '@Model.ImageUrl';
+                if (deleteBtn) deleteBtn.style.display = 'inline-flex';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function removeImage() {
+        const preview = document.getElementById('imagePreview');
+        const content = document.getElementById('dropZoneContent');
+        const deleteBtn = document.getElementById('deleteImageBtn');
+        const fileInput = document.getElementById('imageFile');
+
+        // Đánh dấu xóa - GIỮ NGUYÊN currentImageUrl để controller biết đường dẫn file cần xóa
+        document.getElementById('removeImageFlag').value = 'true';
+
+        // UI: ẩn ảnh, hiện dropzone, ẩn nút xóa
+        if (preview) {
+            preview.src = '';
+            preview.style.display = 'none';
+        }
+        if (content) {
+            content.style.display = 'block';
+            content.innerHTML = '<span class="material-icons-round" style="font-size:32px;color:#94a3b8;display:block;margin-bottom:8px">cloud_upload</span><div style="font-size:0.875rem;font-weight:500;color:#64748b">Nhấn để chọn ảnh mới</div>';
+        }
+        if (deleteBtn) deleteBtn.style.display = 'none';
+        if (fileInput) fileInput.value = '';
+    }
+
+    // Attach to button directly in case onclick fails
+    document.addEventListener("DOMContentLoaded", function() {
+        const btn = document.getElementById('deleteImageBtn');
+        if (btn) {
+            btn.addEventListener('click', removeImage);
+        }
+    });
+</script>
